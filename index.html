@@ -159,11 +159,19 @@ footer{text-align:center; font-size:12px; color:var(--muted); letter-spacing:2px
   .mast{border-bottom:3px double #000}
   .mast-logo{-webkit-print-color-adjust:exact; print-color-adjust:exact; font-size:34px}
   .game{display:block; padding:14px 0 0}
-  .board{width:170mm; box-shadow:none; margin:0 auto; background:#fff}
+  .mast-logo{font-size:28px; padding:8px 50px 6px 18px}
+  .mast-logo small{font-size:10px; margin-top:3px}
+  .mast-info .slogan{font-size:16px}
+  .puzzle-head{margin-bottom:6px}
+  .puzzle-head h2{font-size:20px}
+  .board{width:160mm; box-shadow:none; margin:0 auto; background:#fff; break-inside:avoid}
+  body[data-size="big"] .board{width:150mm}
   .board-wrap{display:block}
-  .side{margin-top:9mm}
-  .box{box-shadow:none}
-  .words{columns:4}
+  .side{margin-top:6mm}
+  .box{box-shadow:none; break-inside:avoid; padding:8px 12px 10px}
+  .box h3{font-size:15px; margin-bottom:6px}
+  .words{columns:4; font-size:10.5pt}
+  .words li{padding:1px 0}
   .one-word .words{columns:1}
   .cell.pend::after,.cell.hint::before{display:none}
   .selection-layer{display:none}
@@ -532,6 +540,7 @@ function newGame(){
 function render(){
   const g = state.game, n = g.n, cfg = LEVELS[state.level];
   const board = $('board'); board.style.setProperty('--n', n);
+  document.body.dataset.size = n>=18 ? 'big' : 'normal';
   $('cells').innerHTML = g.grid.map((ch,i)=>`<div class="cell" data-i="${i}">${ch}</div>`).join('');
   $('svg').setAttribute('viewBox', `0 0 ${n} ${n}`);
   $('gFound').innerHTML = ''; $('gSel').innerHTML = '';
@@ -639,7 +648,7 @@ function finishSel(s, e){
   }
   state.found.add(idx);
   const p = g.placements[idx], ink = INKS[(state.found.size-1) % INKS.length];
-  $('gFound').insertAdjacentHTML('beforeend', capsule(p.cells[0], p.cells[p.cells.length-1], ink, false, (Math.random()*4-2)));
+  $('gFound').insertAdjacentHTML('beforeend', capsule(p.cells[0], p.cells[p.cells.length-1], ink, false, 0));
   const li = $('words').querySelector(`li[data-k="${idx}"]`);
   li.classList.add('found'); li.style.setProperty('--ink-c', ink);
   updateCount();
