@@ -318,11 +318,12 @@ const THEMES = {
 
 const ALL_DIRS = ['E','S','SE','NE','W','N','NW','SW'];
 const LEVELS = {
-  facil:   { nome:'Fácil',   size:10, count:8,  dirs:['E','S'],             hint:true,  decoys:false, cross:0   },
-  medio:   { nome:'Médio',   size:14, count:12, dirs:['E','S','SE','NE'],   hint:true,  decoys:false, cross:.25 },
-  dificil: { nome:'Difícil', size:18, count:16, dirs:ALL_DIRS,              hint:true,  decoys:false, cross:.5  },
-  extremo: { nome:'Extremo', size:22, count:20, dirs:ALL_DIRS,              hint:false, decoys:true,  cross:1   }
+  facil:   { nome:'Fácil',   size:10, count:8,  groups:{ H:['E'], V:['S'] },                                   hint:true,  decoys:false, cross:.35 },
+  medio:   { nome:'Médio',   size:14, count:12, groups:{ H:['E'], V:['S'], D:['SE','NE'] },                    hint:true,  decoys:false, cross:.4  },
+  dificil: { nome:'Difícil', size:18, count:16, groups:{ H:['E','W'], V:['S','N'], D:['SE','NE','NW','SW'] }, hint:true,  decoys:false, cross:.5  },
+  extremo: { nome:'Extremo', size:22, count:20, groups:{ H:['E','W'], V:['S','N'], D:['SE','NE','NW','SW'] }, hint:false, decoys:true,  cross:1   }
 };
+for (const l of Object.values(LEVELS)) l.dirs = Object.values(l.groups).flat();
 const DIRS = { E:[0,1], S:[1,0], SE:[1,1], NE:[-1,1], W:[0,-1], N:[-1,0], NW:[-1,-1], SW:[1,-1] };
 const DV = Object.values(DIRS);
 // letras com frequência aproximada do português (preenchimento do modo normal)
@@ -367,9 +368,10 @@ function tryPlace(grid, n, word, dirs, cross, onlyEmpty){
   const L = word.length, cands = [];
   for (let t=0; t<400 && cands.length<30; t++){
     const d = DIRS[dirs[rand(dirs.length)]];
-    const r0 = rand(n), c0 = rand(n);
-    const r1 = r0+d[0]*(L-1), c1 = c0+d[1]*(L-1);
-    if (r1<0||r1>=n||c1<0||c1>=n) continue;
+    const span = (k)=> d[k]===1 ? [0, n-L] : d[k]===-1 ? [L-1, n-1] : [0, n-1];
+    const [ra,rb] = span(0), [ca,cb] = span(1);
+    if (rb<ra || cb<ca) continue;
+    const r0 = ra+rand(rb-ra+1), c0 = ca+rand(cb-ca+1);
     let ok = true, ov = 0; const cells = [];
     for (let i=0;i<L;i++){
       const idx = (r0+d[0]*i)*n + (c0+d[1]*i), g = grid[idx];
@@ -424,13 +426,28 @@ function generateNormal(list, cfg){
   if (!pool0.length) return { error:'Nenhuma palavra cabe neste quadro (mínimo 3 letras, máximo '+n+').' };
   for (let attempt=0; attempt<60; attempt++){
     const grid = new Array(n*n).fill(null), placements = [];
+    // escolhe as palavras primeiro e posiciona das maiores para as menores
+    const chosen = [];
     for (const x of shuffle(pool0)){
-      if (placements.length >= cfg.count) break;
+      if (chosen.length >= cfg.count + 4) break;
       const r = rev(x.n);
-      if (placements.some(p => p.n.includes(x.n) || x.n.includes(p.n) || p.n.includes(r) || r.includes(p.n))) continue;
-      const cells = tryPlace(grid, n, x.n, cfg.dirs, cfg.cross, false);
-      if (cells) placements.push({ ...x, cells });
+      if (chosen.some(p => p.n.includes(x.n) || x.n.includes(p.n) || p.n.includes(r) || r.includes(p.n))) continue;
+      chosen.push(x);
     }
+    const gk = shuffle(Object.keys(cfg.groups));
+    const quota = {}; gk.forEach((g,i)=> quota[g] = Math.floor(cfg.count/gk.length) + (i < cfg.count%gk.length ? 1 : 0));
+    const used = {}; gk.forEach(g=> used[g]=0);
+    for (const x of chosen.sort((a,b)=>b.n.length-a.n.length)){
+      if (placements.length >= cfg.count) break;
+      // tenta primeiro o grupo que está mais longe da sua cota
+      const order = shuffle(gk).sort((a,b)=> (used[a]-quota[a]) - (used[b]-quota[b]));
+      for (const g of order){
+        if (used[g] >= quota[g]) continue;
+        const cells = tryPlace(grid, n, x.n, cfg.groups[g], cfg.cross, false);
+        if (cells){ placements.push({ ...x, cells, g }); used[g]++; break; }
+      }
+    }
+    if (placements.length < Math.min(cfg.count, pool0.length) && attempt < 55) continue;
     if (!placements.length) continue;
     const locked = new Set(placements.flatMap(p=>p.cells));
     if (cfg.decoys){ // iscas: pedaços das palavras espalhados
@@ -458,7 +475,7 @@ function generateOne(x, cfg){
   const n = cfg.size, alphabet = [...new Set(x.n)];
   for (let attempt=0; attempt<80; attempt++){
     const grid = new Array(n*n).fill(null);
-    const cells = tryPlace(grid, n, x.n, cfg.dirs, 0, false);
+    const cells = tryPlace(grid, n, x.n, Object.values(cfg.groups)[rand(Object.keys(cfg.groups).length)], 0, false);
     if (!cells) continue;
     const placements = [{ ...x, cells }];
     const locked = new Set(cells);
