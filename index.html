@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caça-Palavras · Edição Especial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4ecd6; --paper-dark:#e9dcbb; --ink:#26221e; --muted:#6f6352;
+  --red:#c4302b; --yellow:#f3c437; --line:#c9b88f;
+  --pencil:#7a7468;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; color:var(--ink);
+  font-family:'Special Elite','Courier New',monospace;
+  background:#cfc4a9 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .15  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  padding:28px 16px 60px;
+}
+.sheet{
+  max-width:1180px; margin:0 auto; position:relative;
+  background:var(--paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .22  0 0 0 .10 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  box-shadow:0 1px 0 #fff8 inset, 0 18px 40px #0003, 0 2px 6px #0002;
+  padding:0 0 34px;
+}
+/* ---------- cabeçalho de revistinha ---------- */
+.mast{display:flex; align-items:stretch; border-bottom:4px double var(--ink)}
+.mast-logo{
+  background:var(--red); color:var(--yellow); padding:14px 26px 10px;
+  font-family:'Alfa Slab One',serif; font-size:clamp(30px,5vw,54px); line-height:1;
+  letter-spacing:1px; text-shadow:3px 3px 0 #7d1613;
+  clip-path:polygon(0 0,100% 0,94% 100%,0 100%); padding-right:60px;
+}
+.mast-logo small{display:block; font-family:'Special Elite',monospace; font-size:14px; color:#fff6d9; text-shadow:none; letter-spacing:3px; margin-top:6px}
+.mast-info{flex:1; display:flex; flex-direction:column; justify-content:center; padding:10px 22px; gap:4px}
+.mast-info .ed{font-size:13px; color:var(--muted); letter-spacing:2px; text-transform:uppercase}
+.mast-info .slogan{font-family:'Patrick Hand',cursive; font-size:22px}
+.price{
+  align-self:center; margin-right:22px; width:86px; height:86px; border-radius:50%;
+  background:var(--yellow); border:3px solid var(--ink); display:grid; place-items:center; text-align:center;
+  font-family:'Alfa Slab One',serif; font-size:13px; line-height:1.1; transform:rotate(-10deg); box-shadow:3px 3px 0 var(--ink);
+}
+.price b{font-size:22px; display:block}
+
+/* ---------- controles ---------- */
+.controls{
+  display:flex; flex-wrap:wrap; gap:18px 26px; align-items:flex-end;
+  padding:18px 26px; border-bottom:2px dashed var(--line);
+}
+.ctl{display:flex; flex-direction:column; gap:6px}
+.ctl > span{font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--muted)}
+.seg{display:flex; border:2px solid var(--ink); box-shadow:2px 2px 0 var(--ink); background:#fffaf0}
+.seg button{
+  font:inherit; font-size:15px; padding:7px 13px; border:0; background:transparent; cursor:pointer; color:var(--ink);
+  border-right:1px solid var(--ink);
+}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink); color:var(--paper)}
+.seg button:not(.on):hover{background:var(--paper-dark)}
+select,textarea{
+  font:inherit; font-size:15px; padding:7px 10px; border:2px solid var(--ink); background:#fffaf0; color:var(--ink);
+  box-shadow:2px 2px 0 var(--ink); outline:none;
+}
+select{min-width:240px; cursor:pointer}
+.custom{flex-basis:100%}
+.custom textarea{width:100%; min-height:70px; resize:vertical; font-family:'Courier Prime',monospace}
+.custom .hint-txt{font-family:'Patrick Hand',cursive; font-size:17px; color:var(--muted)}
+.btn{
+  font:inherit; font-size:15px; padding:8px 16px; cursor:pointer; color:var(--ink);
+  background:#fffaf0; border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); transition:transform .08s, box-shadow .08s;
+}
+.btn:hover{transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink)}
+.btn.red{background:var(--red); color:#fff6d9}
+.btn.yellow{background:var(--yellow)}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none; box-shadow:3px 3px 0 var(--ink)}
+.hidden{display:none !important}
+
+/* ---------- jogo ---------- */
+.game{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:30px; padding:24px 26px 0}
+.puzzle-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; flex-wrap:wrap}
+.puzzle-head h2{margin:0; font-family:'Alfa Slab One',serif; font-weight:400; font-size:26px; letter-spacing:.5px}
+.puzzle-head h2 .gab{color:var(--red)}
+.tag{display:inline-block; border:2px solid var(--ink); padding:2px 10px; font-size:14px; background:var(--yellow); transform:rotate(-2deg)}
+.board-wrap{display:flex; justify-content:center}
+.board{
+  position:relative; width:min(100%, calc(100vh - 140px), 780px); aspect-ratio:1;
+  container-type:inline-size;
+  border:3px solid var(--ink); background:#fffbf1; box-shadow:6px 6px 0 #26221e22;
+  user-select:none; -webkit-user-select:none; touch-action:none; cursor:crosshair;
+}
+.cells{position:absolute; inset:0; display:grid; grid-template-columns:repeat(var(--n),1fr); grid-template-rows:repeat(var(--n),1fr)}
+.cell{
+  display:grid; place-items:center; font-family:'Courier Prime',monospace; font-weight:700;
+  font-size:calc(100cqi / var(--n) * .56); line-height:1; color:var(--ink); position:relative;
+}
+.cell.pend::after{content:''; position:absolute; inset:12%; border:2px dashed var(--pencil); border-radius:50%}
+.cell.hint::before{content:''; position:absolute; inset:6%; border-radius:50%; background:var(--yellow); z-index:-1; animation:blink .5s ease-in-out 6 alternate}
+.cell{z-index:0}
+@keyframes blink{from{opacity:.15; transform:scale(.7)} to{opacity:1; transform:scale(1.08)}}
+.board svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+.board.shake{animation:shake .3s}
+@keyframes shake{25%{translate:-4px 0}50%{translate:4px 0}75%{translate:-2px 0}}
+.tip{font-family:'Patrick Hand',cursive; font-size:18px; color:var(--muted); text-align:center; margin:14px 0 0}
+
+/* ---------- lateral ---------- */
+.side{display:flex; flex-direction:column; gap:20px}
+.box{border:2px solid var(--ink); background:#fffaf0; padding:14px 16px 16px; box-shadow:5px 5px 0 var(--ink); position:relative}
+.box h3{margin:0 0 10px; font-family:'Alfa Slab One',serif; font-weight:400; font-size:19px; display:flex; justify-content:space-between; align-items:center}
+.box h3 .count{font-family:'Special Elite',monospace; font-size:15px; background:var(--ink); color:var(--paper); padding:2px 8px}
+.words{list-style:none; margin:0; padding:0; columns:2; column-gap:16px; font-family:'Courier Prime',monospace; font-weight:700; font-size:16px}
+.words li{padding:3px 0; break-inside:avoid; position:relative; width:fit-content}
+.words li.found{color:var(--muted)}
+.words li.found::after{
+  content:''; position:absolute; left:-3px; right:-3px; top:52%; height:3px; border-radius:3px;
+  background:var(--ink-c, var(--red)); transform:rotate(-3deg); opacity:.85;
+}
+.one-word .words{columns:1; font-size:clamp(22px,3vw,30px); letter-spacing:4px}
+.one-word .letters{font-family:'Patrick Hand',cursive; font-size:17px; color:var(--muted); margin-top:8px}
+.actions{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.actions .wide{grid-column:1 / -1}
+.msg{font-family:'Patrick Hand',cursive; font-size:19px; min-height:26px; color:var(--red); transform:rotate(-1deg)}
+.stats{font-family:'Patrick Hand',cursive; font-size:18px; color:var(--muted)}
+
+/* ---------- vitória ---------- */
+.win{position:fixed; inset:0; background:#26221e88; display:grid; place-items:center; z-index:50; padding:20px}
+.win-card{
+  background:var(--paper); border:3px solid var(--ink); box-shadow:10px 10px 0 var(--ink);
+  padding:34px 40px 28px; text-align:center; max-width:440px; position:relative; animation:pop .35s cubic-bezier(.2,1.6,.4,1);
+}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg); opacity:0}}
+.stamp{
+  display:inline-block; font-family:'Alfa Slab One',serif; font-size:40px; color:var(--red);
+  border:5px solid var(--red); padding:6px 18px; transform:rotate(-8deg); letter-spacing:2px; margin-bottom:18px;
+  mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence baseFrequency='.7' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.1'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+}
+.win-card p{font-family:'Patrick Hand',cursive; font-size:22px; margin:6px 0}
+.win-card .btn{margin-top:16px}
+
+footer{text-align:center; font-size:12px; color:var(--muted); letter-spacing:2px; margin-top:30px; text-transform:uppercase}
+
+@media (max-width:900px){
+  .game{grid-template-columns:1fr}
+  .board{width:min(100%, 640px)}
+  .price{display:none}
+}
+
+/* ---------- impressão ---------- */
+.answers-layer{display:none}
+@page{size:A4; margin:12mm}
+@media print{
+  body{background:#fff; padding:0}
+  .sheet{box-shadow:none; background:#fff; max-width:none; padding:0}
+  .controls,.actions,.tip,.msg,.stats,.win,.price,footer,.no-print{display:none !important}
+  .mast{border-bottom:3px double #000}
+  .mast-logo{-webkit-print-color-adjust:exact; print-color-adjust:exact; font-size:34px}
+  .game{display:block; padding:14px 0 0}
+  .board{width:170mm; box-shadow:none; margin:0 auto; background:#fff}
+  .board-wrap{display:block}
+  .side{margin-top:9mm}
+  .box{box-shadow:none}
+  .words{columns:4}
+  .one-word .words{columns:1}
+  .cell.pend::after,.cell.hint::before{display:none}
+  .selection-layer{display:none}
+  body[data-print="puzzle"] .found-layer{display:none}
+  body[data-print="puzzle"] .words li.found{color:var(--ink)}
+  body[data-print="puzzle"] .words li.found::after{display:none}
+  body[data-print="puzzle"] .box h3 .count{display:none}
+  body[data-print="answers"] .found-layer{display:none}
+  body[data-print="answers"] .answers-layer{display:inline}
+  body[data-print="answers"] .words li.found{color:var(--ink)}
+  body[data-print="answers"] .words li.found::after{display:none}
+  body[data-print="answers"] .box h3 .count{display:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="mast">
+    <div class="mast-logo">CAÇA-PALAVRAS<small>EDIÇÃO ESPECIAL</small></div>
+    <div class="mast-info">
+      <div class="ed" id="edicao">Nº 001 · Passatempos</div>
+      <div class="slogan">Encontre as palavras escondidas no quadro!</div>
+    </div>
+    <div class="price"><div>SÓ<b>R$0</b>GRÁTIS</div></div>
+  </header>
+
+  <section class="controls">
+    <div class="ctl">
+      <span>Modo</span>
+      <div class="seg" id="modeSeg">
+        <button data-v="normal" class="on">Normal</button>
+        <button data-v="uma">Uma palavra</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span>Tema</span>
+      <select id="tema"></select>
+    </div>
+    <div class="ctl">
+      <span>Nível</span>
+      <div class="seg" id="levelSeg">
+        <button data-v="facil" class="on">Fácil</button>
+        <button data-v="medio">Médio</button>
+        <button data-v="dificil">Difícil</button>
+        <button data-v="extremo">Extremo</button>
+      </div>
+    </div>
+    <button class="btn red" id="btnGerar">Gerar novo jogo</button>
+    <div class="ctl custom hidden" id="customBox">
+      <span>Suas palavras</span>
+      <textarea id="custom" placeholder="Ex.: IPTU, lote, alvará, inscrição, vistoria, cadastro, logradouro, testada"></textarea>
+      <div class="hint-txt" id="customHint">Separe por vírgula ou uma por linha. Acentos e ç aparecem só na lista.</div>
+    </div>
+  </section>
+
+  <main class="game">
+    <div class="board-col">
+      <div class="puzzle-head">
+        <h2 id="pTitle">—</h2>
+        <span class="tag" id="pTag">—</span>
+      </div>
+      <div class="board-wrap">
+        <div class="board" id="board">
+          <div class="cells" id="cells"></div>
+          <svg id="svg" preserveAspectRatio="none">
+            <g class="answers-layer" id="gAnswers"></g>
+            <g class="found-layer" id="gFound"></g>
+            <g class="selection-layer" id="gSel"></g>
+          </svg>
+        </div>
+      </div>
+      <p class="tip">Arraste o mouse da primeira até a última letra, ou clique na primeira e depois na última.</p>
+    </div>
+
+    <aside class="side" id="side">
+      <div class="box">
+        <h3><span id="listTitle">Palavras</span><span class="count" id="count">0/0</span></h3>
+        <ul class="words" id="words"></ul>
+        <div class="letters hidden" id="letters"></div>
+      </div>
+      <div class="actions">
+        <button class="btn yellow" id="btnDica">💡 Dica</button>
+        <button class="btn" id="btnNovo">↻ Novo</button>
+        <button class="btn" id="btnPrint">🖨 Imprimir</button>
+        <button class="btn" id="btnGab">🖨 Gabarito</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="msg" id="msg"></div>
+    </aside>
+  </main>
+  <footer>Caça-Palavras · gerado na hora, nunca repete</footer>
+</div>
+
+<div class="win hidden" id="win">
+  <div class="win-card">
+    <div class="stamp" id="winStamp">RESOLVIDO!</div>
+    <p id="winText"></p>
+    <p id="winSub" style="color:var(--muted);font-size:19px"></p>
+    <button class="btn red" id="btnWinNovo">Jogar de novo</button>
+    <button class="btn" id="btnWinFechar">Ver quadro</button>
+  </div>
+</div>
+
+<!-- ===================== MOTOR (gerador) ===================== -->
+<script id="engine">
+const THEMES = {
+  escola: { nome: 'Matérias Escolares', palavras: [
+    'Matemática','Português','História','Geografia','Ciências','Física','Química','Biologia','Inglês','Espanhol',
+    'Artes','Filosofia','Sociologia','Educação Física','Equação','Fração','Porcentagem','Geometria','Álgebra','Triângulo',
+    'Verbo','Substantivo','Adjetivo','Pronome','Advérbio','Redação','Poema','Fotossíntese','Célula','Átomo',
+    'Molécula','Energia','Gravidade','Ecossistema','Continente','Relevo','Clima','Latitude','Revolução','Império',
+    'República','Democracia','Ética','Velocidade','Caderno','Prova','Recreio','Lousa','Tabuada','Mapa'
+  ]},
+  tributario: { nome: 'Direito Tributário', palavras: [
+    'Tributo','Imposto','Taxa','Contribuição','IPTU','ITBI','ISS','ICMS','IPVA','ITCMD',
+    'Alíquota','Isenção','Imunidade','Lançamento','Crédito','Débito','Fato Gerador','Base de Cálculo','Multa','Juros',
+    'Decadência','Prescrição','Contribuinte','Responsável','Anistia','Remissão','Compensação','Parcelamento','Dívida Ativa','Execução Fiscal',
+    'Autuação','Fisco','Arrecadação','Competência','Substituição','Retenção','Restituição','Impugnação','Notificação','Elisão',
+    'Evasão','Protesto','Certidão','CTN','Valor Venal','Progressividade','Domicílio','Obrigação'
+  ]},
+  prefeitura: { nome: 'Prefeitura e Adm. Pública', palavras: [
+    'Prefeito','Vereador','Câmara','Secretaria','Licitação','Pregão','Contrato','Edital','Decreto','Portaria',
+    'Lei','Orçamento','Empenho','Liquidação','Servidor','Concurso','Estatuto','Processo','Protocolo','Ofício',
+    'Memorando','Parecer','Despacho','Alvará','Habite-se','Cadastro','Lote','Quadra','Matrícula','Inscrição',
+    'Vistoria','Fiscalização','Zoneamento','Plano Diretor','Transparência','Publicidade','Legalidade','Moralidade','Eficiência','Impessoalidade',
+    'Auditoria','Convênio','Ouvidoria','Gabinete','Município','Logradouro','Zeladoria','Testada'
+  ]},
+  esports: { nome: 'Jogos e E-sports', palavras: [
+    'Campeonato','Torneio','Partida','Ranqueada','Jogador','Equipe','Técnico','Analista','Streamer','Torcida',
+    'Controle','Teclado','Mouse','Headset','Monitor','Console','Lag','Ping','Abate','Assistência',
+    'Estratégia','Rota','Selva','Suporte','Atirador','Tanque','Mago','Campeão','Patch','Buff',
+    'Nerf','Combo','Clutch','Rush','Mundial','Playoffs','Scrim','Draft','Banimento','Escalação',
+    'Replay','Nível','Missão','Chefão','Fase','Placar','Pontuação','Skin','Arena','Torre','Dragão'
+  ]}
+};
+
+const ALL_DIRS = ['E','S','SE','NE','W','N','NW','SW'];
+const LEVELS = {
+  facil:   { nome:'Fácil',   size:10, count:8,  dirs:['E','S'],             hint:true,  decoys:false, cross:0   },
+  medio:   { nome:'Médio',   size:14, count:12, dirs:['E','S','SE','NE'],   hint:true,  decoys:false, cross:.25 },
+  dificil: { nome:'Difícil', size:18, count:16, dirs:ALL_DIRS,              hint:true,  decoys:false, cross:.5  },
+  extremo: { nome:'Extremo', size:22, count:20, dirs:ALL_DIRS,              hint:false, decoys:true,  cross:1   }
+};
+const DIRS = { E:[0,1], S:[1,0], SE:[1,1], NE:[-1,1], W:[0,-1], N:[-1,0], NW:[-1,-1], SW:[1,-1] };
+const DV = Object.values(DIRS);
+// letras com frequência aproximada do português (preenchimento do modo normal)
+const PT_FILL = 'AAAAAAAAAAAAAEEEEEEEEEEEOOOOOOOOOOSSSSSSSRRRRRRIIIIIINNNNNDDDDDMMMMMUUUUTTTTTCCCCLLLPPPVVGGHQBBFFZJXK';
+
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+const rand = n => Math.floor(Math.random()*n);
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=rand(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const cellKey = cells => cells.slice().sort((a,b)=>a-b).join(',');
+const rev = s => [...s].reverse().join('');
+
+function uniqueWords(list){
+  const seen = new Set(), out = [];
+  for (const raw of list){
+    const w = raw.trim(); const n = norm(w);
+    if (!n || seen.has(n)) continue;
+    seen.add(n); out.push({ w: w.toLocaleUpperCase('pt-BR'), n });
+  }
+  return out;
+}
+
+function findOcc(grid, n, w){
+  const res = [], seen = new Set(), L = w.length;
+  for (let r=0;r<n;r++) for (let c=0;c<n;c++){
+    if (grid[r*n+c] !== w[0]) continue;
+    for (const d of DV){
+      const r1 = r+d[0]*(L-1), c1 = c+d[1]*(L-1);
+      if (r1<0||r1>=n||c1<0||c1>=n) continue;
+      let ok = true; const cells = [];
+      for (let i=0;i<L;i++){
+        const idx = (r+d[0]*i)*n + (c+d[1]*i);
+        if (grid[idx] !== w[i]){ ok=false; break; }
+        cells.push(idx);
+      }
+      if (ok){ const k = cellKey(cells); if (!seen.has(k)){ seen.add(k); res.push(cells); } }
+    }
+  }
+  return res;
+}
+
+function tryPlace(grid, n, word, dirs, cross, onlyEmpty){
+  const L = word.length, cands = [];
+  for (let t=0; t<400 && cands.length<30; t++){
+    const d = DIRS[dirs[rand(dirs.length)]];
+    const r0 = rand(n), c0 = rand(n);
+    const r1 = r0+d[0]*(L-1), c1 = c0+d[1]*(L-1);
+    if (r1<0||r1>=n||c1<0||c1>=n) continue;
+    let ok = true, ov = 0; const cells = [];
+    for (let i=0;i<L;i++){
+      const idx = (r0+d[0]*i)*n + (c0+d[1]*i), g = grid[idx];
+      if (g !== null){
+        if (onlyEmpty || g !== word[i]){ ok=false; break; }
+        ov++;
+      }
+      cells.push(idx);
+    }
+    if (!ok || ov===L) continue;
+    cands.push({ cells, ov });
+  }
+  if (!cands.length) return null;
+  let pick;
+  if (Math.random() < cross){
+    const best = Math.max(...cands.map(c=>c.ov));
+    const top = cands.filter(c=>c.ov===best); pick = top[rand(top.length)];
+  } else {
+    const zero = cands.filter(c=>c.ov===0);
+    pick = zero.length ? zero[rand(zero.length)] : cands[rand(cands.length)];
+  }
+  pick.cells.forEach((idx,i)=> grid[idx] = word[i]);
+  return pick.cells;
+}
+
+// Garante que cada palavra exista EXATAMENTE uma vez (em qualquer uma das 8 direções)
+function repair(grid, n, placements, locked, alphabet){
+  const distinct = new Set(alphabet).size;
+  for (let pass=0; pass<600; pass++){
+    let bad = 0;
+    for (const p of placements){
+      const own = cellKey(p.cells);
+      for (const cells of findOcc(grid, n, p.n)){
+        if (cellKey(cells) === own) continue;
+        bad++;
+        const free = cells.filter(i=>!locked.has(i));
+        if (!free.length) return false;
+        const i = free[rand(free.length)];
+        let ch, guard = 0;
+        do { ch = alphabet[rand(alphabet.length)]; } while (ch === grid[i] && distinct>1 && ++guard<50);
+        grid[i] = ch;
+      }
+    }
+    if (!bad) return true;
+  }
+  return false;
+}
+
+function generateNormal(list, cfg){
+  const n = cfg.size;
+  const pool0 = uniqueWords(list).filter(x => x.n.length>=3 && x.n.length<=n);
+  if (!pool0.length) return { error:'Nenhuma palavra cabe neste quadro (mínimo 3 letras, máximo '+n+').' };
+  for (let attempt=0; attempt<60; attempt++){
+    const grid = new Array(n*n).fill(null), placements = [];
+    for (const x of shuffle(pool0)){
+      if (placements.length >= cfg.count) break;
+      const r = rev(x.n);
+      if (placements.some(p => p.n.includes(x.n) || x.n.includes(p.n) || p.n.includes(r) || r.includes(p.n))) continue;
+      const cells = tryPlace(grid, n, x.n, cfg.dirs, cfg.cross, false);
+      if (cells) placements.push({ ...x, cells });
+    }
+    if (!placements.length) continue;
+    const locked = new Set(placements.flatMap(p=>p.cells));
+    if (cfg.decoys){ // iscas: pedaços das palavras espalhados
+      const longs = placements.filter(p=>p.n.length>=4);
+      for (let k=0; k<Math.round(n*1.6) && longs.length; k++){
+        const p = longs[rand(longs.length)];
+        const cut = p.n.length - 1 - (Math.random()<.35 && p.n.length>5 ? 1 : 0);
+        const piece = Math.random()<.5 ? p.n.slice(0,cut) : p.n.slice(p.n.length-cut);
+        tryPlace(grid, n, piece, ALL_DIRS, 0, true);
+      }
+    }
+    for (let i=0;i<grid.length;i++) if (grid[i]===null) grid[i] = PT_FILL[rand(PT_FILL.length)];
+    if (repair(grid, n, placements, locked, PT_FILL)){
+      return { grid, n, placements, wanted: Math.min(cfg.count, pool0.length) };
+    }
+  }
+  return { error:'Não consegui montar o quadro. Tente outras palavras.' };
+}
+
+function oneWordCandidates(list, cfg){
+  return uniqueWords(list).filter(x => x.n.length<=cfg.size && x.n.length>=4 && new Set(x.n).size>=4);
+}
+
+function generateOne(x, cfg){
+  const n = cfg.size, alphabet = [...new Set(x.n)];
+  for (let attempt=0; attempt<80; attempt++){
+    const grid = new Array(n*n).fill(null);
+    const cells = tryPlace(grid, n, x.n, cfg.dirs, 0, false);
+    if (!cells) continue;
+    const placements = [{ ...x, cells }];
+    const locked = new Set(cells);
+    for (let i=0;i<grid.length;i++) if (grid[i]===null) grid[i] = alphabet[rand(alphabet.length)];
+    if (repair(grid, n, placements, locked, alphabet)) return { grid, n, placements, wanted:1 };
+  }
+  return { error:'Não consegui esconder essa palavra sem repetir. Tente outra.' };
+}
+</script>
+
+<!-- ===================== INTERFACE ===================== -->
+<script>
+const $ = id => document.getElementById(id);
+const INKS = ['#1f4fa0','#c4302b','#2c7a3f','#7a3aa0','#a0581f','#0f7f86','#b3246b'];
+const state = { mode:'normal', level:'facil', theme:'escola', game:null, found:new Set(), hints:0, pend:null, drag:null };
+
+// ---- montar seletor de temas
+(function(){
+  const sel = $('tema');
+  for (const [k,t] of Object.entries(THEMES)){ const o=document.createElement('option'); o.value=k; o.textContent=t.nome; sel.appendChild(o); }
+  const o=document.createElement('option'); o.value='custom'; o.textContent='✎ Minhas palavras'; sel.appendChild(o);
+  $('edicao').textContent = 'Nº ' + String(rand(900)+100) + ' · Passatempos · ' + new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+})();
+
+function setupSeg(id, key){
+  $(id).addEventListener('click', e=>{
+    const b = e.target.closest('button'); if (!b) return;
+    [...$(id).children].forEach(x=>x.classList.toggle('on', x===b));
+    state[key] = b.dataset.v; newGame();
+  });
+}
+setupSeg('modeSeg','mode'); setupSeg('levelSeg','level');
+$('tema').addEventListener('change', e=>{ state.theme = e.target.value; syncCustom(); if (state.theme!=='custom' || $('custom').value.trim()) newGame(); });
+$('btnGerar').onclick = newGame; $('btnNovo').onclick = newGame;
+$('btnWinNovo').onclick = ()=>{ $('win').classList.add('hidden'); newGame(); };
+$('btnWinFechar').onclick = ()=> $('win').classList.add('hidden');
+$('btnDica').onclick = hint;
+$('btnPrint').onclick = ()=> doPrint('puzzle');
+$('btnGab').onclick = ()=> doPrint('answers');
+
+function syncCustom(){
+  $('customBox').classList.toggle('hidden', state.theme!=='custom');
+  $('customHint').textContent = state.mode==='uma'
+    ? 'No modo uma palavra, uma delas é sorteada (precisa ter pelo menos 4 letras diferentes).'
+    : 'Separe por vírgula ou uma por linha. Acentos e ç aparecem só na lista.';
+}
+
+function currentList(){
+  if (state.theme==='custom') return $('custom').value.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+  return THEMES[state.theme].palavras;
+}
+function themeName(){ return state.theme==='custom' ? 'Minhas Palavras' : THEMES[state.theme].nome; }
+
+function say(t){ $('msg').textContent = t || ''; }
+
+function newGame(){
+  syncCustom(); say('');
+  const cfg = LEVELS[state.level], list = currentList();
+  if (!list.length){ say('Digite algumas palavras primeiro.'); return; }
+  let g;
+  if (state.mode==='uma'){
+    const cands = oneWordCandidates(list, cfg);
+    if (!cands.length){ say('Nenhuma palavra serve: precisa ter 4+ letras diferentes e caber em '+cfg.size+' letras.'); return; }
+    g = generateOne(cands[rand(cands.length)], cfg);
+  } else {
+    g = generateNormal(list, cfg);
+  }
+  if (g.error){ say(g.error); return; }
+  state.game = g; state.found = new Set(); state.hints = 0; state.pend = null; state.drag = null;
+  render();
+  if (state.mode==='normal' && state.theme==='custom'){
+    const ok = uniqueWords(list).filter(x=>x.n.length>=3 && x.n.length<=cfg.size).length;
+    const tot = uniqueWords(list).length;
+    if (g.placements.length < tot) say((tot-g.placements.length)+' palavra(s) ficaram de fora (tamanho, repetidas ou contidas em outras).');
+    if (!ok) say('');
+  }
+}
+
+function render(){
+  const g = state.game, n = g.n, cfg = LEVELS[state.level];
+  const board = $('board'); board.style.setProperty('--n', n);
+  $('cells').innerHTML = g.grid.map((ch,i)=>`<div class="cell" data-i="${i}">${ch}</div>`).join('');
+  $('svg').setAttribute('viewBox', `0 0 ${n} ${n}`);
+  $('gFound').innerHTML = ''; $('gSel').innerHTML = '';
+  $('gAnswers').innerHTML = g.placements.map(p=>capsule(p.cells[0], p.cells[p.cells.length-1], '#c4302b', false)).join('');
+  $('pTitle').innerHTML = themeName();
+  $('pTag').textContent = (state.mode==='uma'?'Uma palavra · ':'') + cfg.nome + ' · ' + n + '×' + n;
+  $('side').classList.toggle('one-word', state.mode==='uma');
+  $('listTitle').textContent = state.mode==='uma' ? 'Procure a palavra' : 'Palavras';
+  $('words').innerHTML = g.placements.map((p,i)=>`<li data-k="${i}">${p.w}</li>`).join('');
+  const lt = $('letters');
+  if (state.mode==='uma'){ lt.classList.remove('hidden'); lt.textContent = 'O quadro só tem as letras: ' + [...new Set(g.placements[0].n)].join(' · ') + '. Ela aparece uma única vez.'; }
+  else lt.classList.add('hidden');
+  $('btnDica').disabled = !cfg.hint;
+  $('btnDica').title = cfg.hint ? 'Pisca a primeira letra de uma palavra' : 'Sem dicas no Extremo';
+  updateCount();
+  document.body.dataset.title = '';
+}
+
+function updateCount(){
+  const g = state.game;
+  $('count').textContent = state.found.size + '/' + g.placements.length;
+  $('stats').textContent = LEVELS[state.level].hint ? ('Dicas usadas: ' + state.hints) : 'Nível Extremo: sem dicas.';
+}
+
+function rc(i){ const n = state.game.n; return [Math.floor(i/n), i%n]; }
+
+function capsule(a, b, color, dashed, jitter){
+  const [r0,c0] = rc(a), [r1,c1] = rc(b);
+  const x0=c0+.5, y0=r0+.5, x1=c1+.5, y1=r1+.5;
+  const len = Math.hypot(x1-x0, y1-y0), ang = Math.atan2(y1-y0, x1-x0)*180/Math.PI + (jitter||0);
+  const h = .8;
+  return `<rect x="${x0-h/2}" y="${y0-h/2}" width="${len+h}" height="${h}" rx="${h/2}" transform="rotate(${ang} ${x0} ${y0})"
+    fill="${dashed?'#7a746812':color+'14'}" stroke="${color}" stroke-width="${dashed?2:2.6}" ${dashed?'stroke-dasharray="5 4"':''}
+    vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+}
+
+// ---- seleção com o mouse
+function cellFromEvent(e){
+  const rect = $('board').getBoundingClientRect(), n = state.game.n;
+  const c = Math.floor((e.clientX-rect.left)/rect.width*n), r = Math.floor((e.clientY-rect.top)/rect.height*n);
+  return { r: Math.max(0,Math.min(n-1,r)), c: Math.max(0,Math.min(n-1,c)) };
+}
+function snapEnd(s, p){
+  const n = state.game.n, dr = p.r-s.r, dc = p.c-s.c;
+  if (!dr && !dc) return s;
+  const ang = Math.round(Math.atan2(dr,dc)/(Math.PI/4));
+  const d = [[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]][(ang+8)%8];
+  let len = (d[0]&&d[1]) ? Math.round((Math.abs(dr)+Math.abs(dc))/2) : Math.max(Math.abs(dr),Math.abs(dc));
+  while (len>0){ const r=s.r+d[0]*len, c=s.c+d[1]*len; if (r>=0&&r<n&&c>=0&&c<n) break; len--; }
+  return { r:s.r+d[0]*len, c:s.c+d[1]*len };
+}
+function pathCells(s, e){
+  const n = state.game.n, dr = Math.sign(e.r-s.r), dc = Math.sign(e.c-s.c);
+  const len = Math.max(Math.abs(e.r-s.r), Math.abs(e.c-s.c)), out = [];
+  for (let i=0;i<=len;i++) out.push((s.r+dr*i)*n + (s.c+dc*i));
+  return out;
+}
+function drawSel(s, e){
+  const n = state.game.n;
+  $('gSel').innerHTML = capsule(s.r*n+s.c, e.r*n+e.c, '#7a7468', true);
+}
+function clearPend(){
+  document.querySelectorAll('.cell.pend').forEach(x=>x.classList.remove('pend'));
+  state.pend = null;
+}
+
+const board = $('board');
+board.addEventListener('pointerdown', e=>{
+  if (!state.game || e.button>0) return;
+  const p = cellFromEvent(e);
+  if (state.pend){ // segundo clique
+    const s = state.pend; clearPend();
+    finishSel(s, snapEnd(s,p)); return;
+  }
+  state.drag = { s:p, e:p, moved:false };
+  board.setPointerCapture(e.pointerId);
+  drawSel(p,p);
+});
+board.addEventListener('pointermove', e=>{
+  if (!state.drag) return;
+  const p = snapEnd(state.drag.s, cellFromEvent(e));
+  if (p.r!==state.drag.s.r || p.c!==state.drag.s.c) state.drag.moved = true;
+  state.drag.e = p; drawSel(state.drag.s, p);
+});
+board.addEventListener('pointerup', e=>{
+  if (!state.drag) return;
+  const { s, e:end, moved } = state.drag; state.drag = null;
+  if (!moved){ // clique simples: marca o início
+    $('gSel').innerHTML = '';
+    state.pend = s;
+    board.querySelector(`.cell[data-i="${s.r*state.game.n+s.c}"]`).classList.add('pend');
+    return;
+  }
+  finishSel(s, end);
+});
+document.addEventListener('keydown', e=>{ if (e.key==='Escape'){ clearPend(); $('gSel').innerHTML=''; } });
+
+function finishSel(s, e){
+  $('gSel').innerHTML = '';
+  const g = state.game, key = cellKey(pathCells(s,e));
+  const idx = g.placements.findIndex(p => cellKey(p.cells)===key);
+  if (idx<0 || state.found.has(idx)){
+    if (pathCells(s,e).length>1 && idx<0){ board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake'); }
+    return;
+  }
+  state.found.add(idx);
+  const p = g.placements[idx], ink = INKS[(state.found.size-1) % INKS.length];
+  $('gFound').insertAdjacentHTML('beforeend', capsule(p.cells[0], p.cells[p.cells.length-1], ink, false, (Math.random()*4-2)));
+  const li = $('words').querySelector(`li[data-k="${idx}"]`);
+  li.classList.add('found'); li.style.setProperty('--ink-c', ink);
+  updateCount();
+  if (state.found.size === g.placements.length) setTimeout(win, 350);
+}
+
+function hint(){
+  const g = state.game; if (!g || !LEVELS[state.level].hint) return;
+  const left = g.placements.map((p,i)=>i).filter(i=>!state.found.has(i));
+  if (!left.length) return;
+  const p = g.placements[left[rand(left.length)]];
+  const cell = board.querySelector(`.cell[data-i="${p.cells[0]}"]`);
+  cell.classList.remove('hint'); void cell.offsetWidth; cell.classList.add('hint');
+  setTimeout(()=>cell.classList.remove('hint'), 3200);
+  state.hints++; updateCount();
+}
+
+function win(){
+  const g = state.game, cfg = LEVELS[state.level];
+  $('winText').textContent = state.mode==='uma'
+    ? `Você achou ${g.placements[0].w} no meio da bagunça!`
+    : `Todas as ${g.placements.length} palavras encontradas!`;
+  $('winSub').textContent = `${themeName()} · ${cfg.nome}` + (cfg.hint ? ` · ${state.hints} dica${state.hints===1?'':'s'} usada${state.hints===1?'':'s'}` : '');
+  $('win').classList.remove('hidden');
+}
+
+function doPrint(mode){
+  if (!state.game) return;
+  document.body.dataset.print = mode;
+  const t = $('pTitle'), old = t.innerHTML;
+  if (mode==='answers') t.innerHTML = old + ' <span class="gab">· GABARITO</span>';
+  const done = ()=>{ t.innerHTML = old; delete document.body.dataset.print; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+}
+
+newGame();
+</script>
+</body>
+</html>
