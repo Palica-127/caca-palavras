@@ -88,7 +88,7 @@ select{min-width:240px; cursor:pointer}
 .tag{display:inline-block; border:2px solid var(--ink); padding:2px 10px; font-size:14px; background:var(--yellow); transform:rotate(-2deg)}
 .board-wrap{display:flex; justify-content:center}
 .board{
-  position:relative; width:min(100%, calc(100vh - 140px), 780px); aspect-ratio:1;
+  position:relative; width:min(100%, max(520px, calc(100vh - 320px)), 780px); aspect-ratio:1;
   container-type:inline-size;
   border:3px solid var(--ink); background:#fffbf1; box-shadow:6px 6px 0 #26221e22;
   user-select:none; -webkit-user-select:none; touch-action:none; cursor:crosshair;
